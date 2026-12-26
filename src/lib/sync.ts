@@ -58,6 +58,10 @@ export async function loginAdmin(password: string): Promise<Session> {
   return apiRequest<Session>('/api/auth/admin', { method: 'POST', body: { password } })
 }
 
+export async function logoutSession(token: string): Promise<void> {
+  return apiRequest<void>('/api/auth/logout', { method: 'POST', token })
+}
+
 export async function lookupParticipant(token: string, phone: string): Promise<{ firstName: string; lastName: string } | null> {
   const data = await apiRequest<{ participant: { firstName: string; lastName: string } | null }>('/api/admin/lookup', { method: 'POST', token, body: { phone } })
   return data.participant

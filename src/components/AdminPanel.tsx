@@ -6,6 +6,7 @@ import {
   deleteAdminSpin,
   getAdminDb,
   loginAdmin,
+  logoutSession,
   saveAdminPrizes,
   updateAdminSpin,
 } from '@/lib/sync'
@@ -72,6 +73,15 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
     try { await action() } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : 'Операция не выполнена')
     } finally { setBusy(false) }
+  }
+
+  const logout = () => {
+    void runAction(async () => {
+      await logoutSession(adminToken)
+      setAdminToken('')
+      setPassword('')
+      setUnlocked(false)
+    })
   }
 
   const updateDraft = (id: string, patch: Partial<Prize>) => {
@@ -245,6 +255,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
               <button onClick={() => setTab('participants')} className={tabBtn('participants')}>Участники</button>
               <button onClick={() => setTab('history')} className={tabBtn('history')}>История и сброс</button>
               <button onClick={() => setTab('cloud')} className={tabBtn('cloud')}>Хранение</button>
+              <button disabled={busy} onClick={logout} className="ml-auto rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800 disabled:opacity-40">Выйти</button>
             </div>
 
             <div className="overflow-y-auto p-6">
